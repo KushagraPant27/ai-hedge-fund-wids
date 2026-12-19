@@ -1,6 +1,7 @@
 """Week 1 tools: functions our agent can call instead of guessing."""
 import yfinance as yf
 from langchain_core.tools import tool
+from yfinance import ticker
 
 
 @tool
@@ -22,11 +23,29 @@ def get_price(ticker: str) -> dict:
 @tool
 def get_ratios(ticker: str) -> dict:
     """Get key financial ratios for an NSE stock: P/E, profit margin and debt-to-equity."""
-    # TODO (Week 1): use yf.Ticker(ticker).info and return a dict like
+        # TODO (Week 1): use yf.Ticker(ticker).info and return a dict like
     # {"ticker": ..., "pe_ratio": ..., "profit_margin_pct": ..., "debt_to_equity": ...}
-    # Hint: look for keys like 'trailingPE', 'profitMargins', 'debtToEquity'.
+    # Hint: look for keys like 'trailingPE', 'profitMargins', 'debtToEquity'
+    info = yf.Ticker(ticker).info
+    pe_ratio=info.get("trailingPE")
+    profit_margin_pct=info.get("profitMargins")
+    debt_to_equity=info.get("debtToEquity")
+
     # Some keys can be missing, so handle that instead of crashing.
-    raise NotImplementedError("Finish get_ratios in week1/tools.py")
+    return {
+        "ticker": ticker,
+        "pe_ratio": round(pe_ratio, 2) if isinstance(pe_ratio, (int, float)) else None,
+        "profit_margin_pct": (
+            round(profit_margin_pct * 100, 2)
+            if isinstance(profit_margin_pct, (int, float))
+            else None
+        ),
+        "debt_to_equity": (
+            round(debt_to_equity, 2)
+            if isinstance(debt_to_equity, (int, float))
+            else None
+        ),
+    }
 
 
 TOOLS = [get_price, get_ratios]
